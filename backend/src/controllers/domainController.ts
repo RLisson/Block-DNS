@@ -1,7 +1,12 @@
-import { DomainService } from '../services/domainService.js';
+import { DomainService, DomainError } from '../services/domainService.js';
 import { RpzZone } from '../config/rpz-zone.js';
 import { requireAuth } from '../middlewares/auth.js';
 import { ScpService } from '../services/scpService.js';
+
+/** Status HTTP para um erro: DomainError carrega o próprio status; o resto é 500. */
+function errorStatus(error: unknown): number {
+    return error instanceof DomainError ? error.status : 500;
+}
 
 export default class DomainController {
     static async getAllDomains(req: any, res: any) {
@@ -136,7 +141,37 @@ export default class DomainController {
                 data: newDomain
             });
         } catch (error: any) {
-            res.status(500).json({
+            res.status(errorStatus(error)).json({
+                success: false,
+                error: error.message
+            });
+        }
+    };
+
+    static async createDomainsBatch(req: any, res: any) {
+        try {
+            const result = await DomainService.createMany(req.body?.urls);
+            res.status(200).json({
+                success: true,
+                data: result
+            });
+        } catch (error: any) {
+            res.status(errorStatus(error)).json({
+                success: false,
+                error: error.message
+            });
+        }
+    };
+
+    static async deleteDomainsBatch(req: any, res: any) {
+        try {
+            const result = await DomainService.deleteMany(req.body?.urls);
+            res.status(200).json({
+                success: true,
+                data: result
+            });
+        } catch (error: any) {
+            res.status(errorStatus(error)).json({
                 success: false,
                 error: error.message
             });
@@ -165,7 +200,7 @@ export default class DomainController {
                 data: updatedDomain
             });
         } catch (error: any) {
-            res.status(500).json({
+            res.status(errorStatus(error)).json({
                 success: false,
                 error: error.message
             });
@@ -193,7 +228,7 @@ export default class DomainController {
                 data: updatedDomain
             });
         } catch (error: any) {
-            res.status(500).json({
+            res.status(errorStatus(error)).json({
                 success: false,
                 error: error.message
             });

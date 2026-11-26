@@ -36,12 +36,46 @@ export class DomainModel {
         return result.rows[0] || null;
     }
 
-    static async create(url: string): Promise<string> {
+    /**
+     * Insere o domínio se ainda não existir. A unicidade é verificada pelo
+     * índice único em `url` de forma atômica com a inserção.
+     * Retorna `null` quando o domínio já existe.
+     */
+    static async create(url: string): Promise<Domain | null> {
         const result = await query(
-            'INSERT INTO domains (url) VALUES ($1) RETURNING *',
+            'INSERT INTO domains (url) VALUES ($1) ON CONFLICT (url) DO NOTHING RETURNING *',
             [url]
         )
-        return result.rows[0];
+        return result.rows[0] || null;
+    }
+
+    /**
+     * Insere vários domínios em uma única query. Retorna apenas os registros
+     * efetivamente criados (os que já existiam são ignorados).
+     */
+    static async createMany(urls: string[]): Promise<Domain[]> {
+        if (urls.length === 0) return [];
+        const result = await query(
+            `INSERT INTO domains (url)
+             SELECT DISTINCT u FROM unnest($1::text[]) AS t(u)
+             ON CONFLICT (url) DO NOTHING
+             RETURNING *`,
+            [urls]
+        )
+        return result.rows;
+    }
+
+    /**
+     * Remove vários domínios em uma única query (atômica).
+     * Retorna apenas os registros efetivamente removidos.
+     */
+    static async deleteManyByUrl(urls: string[]): Promise<Domain[]> {
+        if (urls.length === 0) return [];
+        const result = await query(
+            'DELETE FROM domains WHERE url = ANY($1::text[]) RETURNING *',
+            [urls]
+        )
+        return result.rows;
     }
 
     static async update(id: number, url: string): Promise<string | null> {

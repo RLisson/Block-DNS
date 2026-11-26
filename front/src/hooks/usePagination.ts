@@ -39,6 +39,7 @@ interface UsePaginationResult<T> {
   nextPage: () => void;
   prevPage: () => void;
   changeLimit: (limit: number) => void;
+  changeSort: (sortBy: string, sortOrder: 'ASC' | 'DESC') => void;
   refresh: () => void;
   setSearchTerm: (term: string) => void;
 }
@@ -113,6 +114,10 @@ export const usePagination = <T>(
     setOptions(prev => ({ ...prev, limit, page: 1 })); // Reset para página 1 ao mudar limite
   }, []);
 
+  const changeSort = useCallback((sortBy: string, sortOrder: 'ASC' | 'DESC') => {
+    setOptions(prev => ({ ...prev, sortBy, sortOrder, page: 1 }));
+  }, []);
+
   const refresh = useCallback(() => {
     fetchData();
   }, [fetchData]);
@@ -130,6 +135,7 @@ export const usePagination = <T>(
     nextPage,
     prevPage,
     changeLimit,
+    changeSort,
     refresh,
     setSearchTerm
   };

@@ -10,7 +10,8 @@ app.use(cors({
     origin: config.CORS_ORIGIN
 }));
 
-app.use(express.json())
+// 5mb comporta lotes de até 10.000 domínios (até ~500 bytes cada) em POST /domains/batch
+app.use(express.json({ limit: '5mb' }))
 app.use(express.urlencoded({ extended: true }));
 
 // Logger simples

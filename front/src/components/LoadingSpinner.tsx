@@ -1,24 +1,16 @@
 import React from 'react';
-import './LoadingSpinner.css';
 
 interface LoadingSpinnerProps {
     message?: string;
-    size?: 'small' | 'medium' | 'large';
+    /** Ocupa a tela inteira (ex.: enquanto verifica a sessão). */
+    fullScreen?: boolean;
 }
 
-const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ 
-    message = 'Carregando', 
-    size = 'medium' 
-}) => {
-    return (
-        <div className="loading-container">
-            <div className={`loading-spinner loading-spinner--${size}`}></div>
-            <div className="loading-text">
-                {message}
-                <span className="loading-dots"></span>
-            </div>
-        </div>
-    );
-};
+const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ message = 'Carregando…', fullScreen = false }) => (
+    <div className={`loading-state${fullScreen ? ' loading-screen' : ''}`} role="status">
+        <span className="spinner" aria-hidden="true"></span>
+        {message}
+    </div>
+);
 
 export default LoadingSpinner;

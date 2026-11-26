@@ -12,7 +12,12 @@ async function run() {
 
   const sql = fs.readFileSync(sqlPath, 'utf-8');
   // Divide em statements simples (não perfeito, mas suficiente para o script atual)
+  // Remove linhas de comentário antes do split; caso contrário, um statement
+  // precedido por comentário seria descartado pelo filtro abaixo.
   const statements = sql
+    .split('\n')
+    .filter(line => !line.trim().startsWith('--'))
+    .join('\n')
     .split(/;\s*\n/)
     .map(s => s.trim())
     .filter(s => s.length > 0 && !s.startsWith('--'));

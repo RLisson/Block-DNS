@@ -13,6 +13,10 @@ router.get("/rpz", DomainController.generateRpz);
 
 router.get("/scp-status", DomainController.getScpStatus);
 
+router.post("/batch", DomainController.createDomainsBatch);
+
+router.post("/batch-delete", DomainController.deleteDomainsBatch);
+
 router.get("/:id", DomainController.getDomainById);
 
 router.get("/url/:url", DomainController.getDomainByUrl);
